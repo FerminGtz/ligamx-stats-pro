@@ -131,6 +131,14 @@
   <!-- Últimos 5 Partidos -->
   <section class="card">
     <div class="card-header">
+      <!-- Noticias Recientes (Últimos 12 días) -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">📰 Radar de Noticias (Últimos 12 días)</div>
+      <span style="font-size:11px;color:var(--muted);">Actualidad del club en vivo</span>
+    </div>
+    <div id="news-section" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;"></div>
+  </section>
       <div class="card-title">⚽ Últimos 5 Partidos Analizados</div>
     </div>
     <div class="matches-list" id="matches-section"></div>
@@ -256,6 +264,21 @@
       </div>
     `;
 
+// 2B. Noticias recientes (12 días)
+    const noticias = data.noticias_recientes || [];
+    document.getElementById("news-section").innerHTML = noticias.length
+      ? noticias.map(n => `
+          <a href="${n.url}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:border-color 0.2s;">
+            <div style="font-size:13px;font-weight:600;color:#f1f5f9;line-height:1.4;">${n.titulo}</div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--accent);">
+              <span>${n.fuente}</span>
+              <span style="color:var(--muted);">${n.fecha}</span>
+            </div>
+          </a>
+        `).join("")
+      : `<div style="font-size:13px;color:var(--muted);">Sin noticias recientes registradas en los últimos 12 días.</div>`;
+    
+    
     // 3. Partidos
     document.getElementById("matches-section").innerHTML = data.partidos.map(p => {
       const resCode = p.goles_favor > p.goles_contra ? "G" : (p.goles_favor === p.goles_contra ? "E" : "P");
