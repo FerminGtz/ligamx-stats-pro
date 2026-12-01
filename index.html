@@ -170,8 +170,10 @@
   <section class="card">
     <div class="card-header">
       <div class="card-title">⚽ Últimos 5 Partidos Analizados</div>
+      <span style="font-size:11px;color:var(--rayados-sky);font-weight:700;">👆 Toca un partido para ver Box Score</span>
     </div>
     <div class="matches-list" id="matches-section"></div>
+    <div id="match-detail-panel" style="display:none;margin-top:14px;background:var(--surface-2);border:1px solid var(--rayados-sky);border-radius:12px;padding:16px;"></div>
   </section>
 
   <!-- Goles por Tramo de Minuto -->
@@ -309,11 +311,11 @@
         `).join("")
       : `<div style="font-size:13px;color:var(--muted);">Ejecuta actualizarTodoMonterrey en Apps Script para cargar noticias recientes.</div>`;
 
-    // 3. Partidos
-    document.getElementById("matches-section").innerHTML = data.partidos.map(p => {
+    // 3. Partidos interactivos con Box Score
+    document.getElementById("matches-section").innerHTML = data.partidos.map((p, idx) => {
       const resCode = p.goles_favor > p.goles_contra ? "G" : (p.goles_favor === p.goles_contra ? "E" : "P");
       return `
-        <div class="match-item">
+        <div class="match-item" onclick="mostrarDetallePartido(${idx})" style="cursor:pointer;transition:transform 0.15s,border-color 0.15s;" onmouseover="this.style.borderColor='var(--rayados-sky)'" onmouseout="this.style.borderColor='var(--border)'">
           <div class="match-top">
             <span>${p.fecha} · ${p.condicion}</span>
             <span class="res-badge res-${resCode}">${resCode === "G" ? "VICTORIA" : resCode === "E" ? "EMPATE" : "DERROTA"}</span>
@@ -322,10 +324,14 @@
             <span>vs ${p.rival}</span>
             <span>${p.goles_favor} - ${p.goles_contra}</span>
           </div>
-          <div style="font-size:11px;color:var(--muted);">${p.jornada}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);">
+            <span>${p.jornada}</span>
+            <span style="color:var(--rayados-sky);font-weight:700;">Ver stats ▾</span>
+          </div>
         </div>
       `;
     }).join("");
+    
 
     // 4. Distribución por tramos de 15 minutos
     const tramos = [
@@ -382,6 +388,69 @@
   }
 
   init();
+  function mostrarDetallePartido(idx) {
+    const p = globalData.partidos[idx];
+    const panel = document.getElementById("match-detail-panel");
+    const bs = p.box_score;
+    const eventosPartido = (globalData.eventos || []).filter(e => e.partido_id === p.id);
+
+    const filaStat = (label, vals) => {
+      if (!vals) return "";
+      const v1 = parseFloat(String(vals[0]).replace("%", "")) || 0;
+      const v2 = parseFloat(String(vals[1]).replace("%", "")) || 0;
+      const total = (v1 + v2) || 1;
+      const pct1 = Math.round((v1 / total) * 100);
+      return `
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;">
+            <span style="color:var(--rayados-blue);">${vals[0]}</span>
+            <span style="color:var(--muted);font-weight:600;">${label}</span>
+            <span style="color:var(--text);">${vals[1]}</span>
+          </div>
+          <div style="height:6px;background:#dce6f2;border-radius:4px;overflow:hidden;display:flex;">
+            <div style="width:${pct1}%;background:var(--rayados-mid);"></div>
+            <div style="width:${100 - pct1}%;background:#94a3b8;"></div>
+          </div>
+        </div>
+      `;
+    };
+
+    const htmlEventos = eventosPartido.length
+      ? eventosPartido.map(e => {
+          const icono = e.tipo === "G" ? "⚽" : (e.tipo === "TR" ? "🟥" : "🟨");
+          const equipoTag = e.favor ? "MTY" : p.rival.substring(0, 3).toUpperCase();
+          return `<span style="font-size:11px;background:#fff;border:1px solid var(--border);padding:3px 8px;border-radius:6px;">${icono} <b>${e.minuto}'</b> ${e.jugador} (${equipoTag})</span>`;
+        }).join(" ")
+      : `<span style="font-size:12px;color:var(--muted);">Sin eventos detallados.</span>`;
+
+    panel.style.display = "block";
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;">
+        <div style="font-weight:800;font-size:14px;color:var(--rayados-blue);">
+          📊 Box Score: CF Monterrey ${p.goles_favor} - ${p.goles_contra} ${p.rival} <span style="font-weight:500;color:var(--muted);font-size:12px;">(${p.fecha})</span>
+        </div>
+        <button onclick="document.getElementById('match-detail-panel').style.display='none'" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted);font-weight:800;">✕</button>
+      </div>
+      ${bs ? `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+          <div>
+            ${filaStat("Posesión de Balón", bs.posesion)}
+            ${filaStat("Tiros Totales", bs.tiros_totales)}
+            ${filaStat("Tiros a Puerta", bs.tiros_puerta)}
+          </div>
+          <div>
+            ${filaStat("Precisión de Pases", bs.pases_pct)}
+            ${filaStat("Tiros de Esquina", bs.corners)}
+            ${filaStat("Faltas Cometidas", bs.faltas)}
+          </div>
+        </div>
+      ` : `<div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Ejecuta <b>actualizarTodoMonterrey</b> en Apps Script para cargar las métricas del Box Score.</div>`}
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <span style="font-size:11px;font-weight:800;color:var(--rayados-blue);margin-right:4px;">CRONOLOGÍA:</span>
+        ${htmlEventos}
+      </div>
+    `;
+  }
 </script>
 </body>
 </html>
