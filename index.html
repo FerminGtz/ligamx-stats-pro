@@ -478,4 +478,43 @@
     panel.style.display = "block";
     panel.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:8px;">
-      
+      <div style="font-weight:800;font-size:15px;color:var(--rayados-blue);">
+          CF Monterrey ${p.goles_favor} - ${p.goles_contra}${p.rival} <span style="font-weight:500;color:var(--muted);font-size:12px;">(${p.fecha})</span>
+        </div>
+        <button onclick="document.getElementById('match-detail-panel').style.display='none'" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted);font-weight:800;">✕</button>
+      </div>
+
+      ${bs ? `
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;">
+          <div style="font-size:11px;font-weight:800;color:var(--rayados-blue);text-transform:uppercase;margin-bottom:10px;">Estadísticas del Partido</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+            <div>
+              ${filaStat("Posesión de Balón", bs.posesion)}
+              ${filaStat("Tiros Totales", bs.tiros_totales)}
+              ${filaStat("Tiros a Puerta", bs.tiros_puerta)}
+            </div>
+            <div>
+              ${filaStat("Precisión de Pases", bs.pases_pct)}
+              ${filaStat("Tiros de Esquina", bs.corners)}
+              ${filaStat("Faltas Cometidas", bs.faltas)}
+            </div>
+          </div>
+        </div>
+      ` : ``}
+
+      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:1fr 54px 1fr;background:var(--surface-2);padding:7px 8px;font-size:11px;font-weight:800;color:var(--muted);border-bottom:1px solid var(--border);">
+          <div style="text-align:right;padding-right:10px;color:var(--rayados-blue);">CF MONTERREY</div>
+          <div style="text-align:center;">MIN</div>
+          <div style="text-align:left;padding-left:10px;">${p.rival.toUpperCase()}</div>
+        </div>
+        ${filasCronologia}
+      </div>
+    `;
+  }
+
+  init();
+</script>
+</body>
+</html>
+
