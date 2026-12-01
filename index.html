@@ -3,80 +3,107 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0a1628" />
+  <meta name="theme-color" content="#003876" />
   <title>Liga MX Stats Pro · CF Monterrey</title>
   <style>
     :root {
-      --bg: #070f1d;
-      --surface: #0e1c33;
-      --surface-2: #142644;
-      --border: #1e365c;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --rayados: #003366;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      --bg: #eef3f9;
+      --surface: #ffffff;
+      --surface-2: #f4f8fc;
+      --border: #d5e1ef;
+      --text: #0c2340;
+      --muted: #526884;
+      --rayados-blue: #003876;
+      --rayados-mid: #0055a5;
+      --rayados-sky: #0088ce;
+      --green: #0d9488;
+      --amber: #d97706;
+      --red: #dc2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.45; padding-bottom: 40px; }
 
-    /* Header */
+    /* Header Rayado con franjas sutiles */
     header {
-      background: linear-gradient(135deg, #001f4d 0%, #0a1628 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 18px 20px;
+      background: linear-gradient(135deg, #002855 0%, #004488 60%, #005eb8 100%);
+      color: #ffffff;
+      border-bottom: 4px solid var(--rayados-sky);
+      padding: 16px 20px;
       position: sticky; top: 0; z-index: 20;
+      box-shadow: 0 4px 14px rgba(0, 40, 85, 0.18);
     }
-    .header-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .badge-pro { background: var(--accent); color: #04101f; font-weight: 800; font-size: 11px; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.5px; }
-    h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
-    .subtitle { font-size: 12px; color: var(--muted); }
-    .meta-pill { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); color: var(--accent); font-size: 12px; padding: 5px 10px; border-radius: 20px; font-weight: 600; }
+    .header-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .club-logo {
+      width: 50px; height: 50px; object-fit: contain;
+      background: #ffffff; border-radius: 12px; padding: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .badge-pro { background: #ffffff; color: var(--rayados-blue); font-weight: 800; font-size: 10px; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.6px; }
+    h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; color: #ffffff; }
+    .subtitle { font-size: 12px; color: #cbdcf0; margin-top: 2px; }
+    .meta-pill { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.32); color: #ffffff; font-size: 12px; padding: 5px 12px; border-radius: 20px; font-weight: 600; }
 
-    main { max-width: 1100px; margin: 20px auto; padding: 0 16px; display: grid; gap: 20px; }
+    main { max-width: 1100px; margin: 20px auto; padding: 0 16px; display: grid; gap: 18px; }
 
     /* KPI Strip */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 4px; color: #fff; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-top: 3px solid var(--rayados-blue);
+      border-radius: 12px; padding: 14px 16px;
+      box-shadow: 0 2px 6px rgba(12, 35, 64, 0.04);
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 4px; color: var(--rayados-blue); }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     /* Section Card */
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
-    .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px;
+      box-shadow: 0 2px 8px rgba(12, 35, 64, 0.04);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--surface-2); padding-bottom: 10px; }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--rayados-blue); display: flex; align-items: center; gap: 8px; }
 
     /* AI Scouting Grid */
     .ai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .ai-box { background: var(--surface-2); border-radius: 10px; padding: 14px; border-left: 4px solid var(--accent); }
+    .ai-box { background: var(--surface-2); border-radius: 10px; padding: 14px; border-left: 4px solid var(--rayados-sky); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
     .ai-box.green { border-left-color: var(--green); }
     .ai-box.amber { border-left-color: var(--amber); }
-    .ai-box h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; color: var(--muted); }
-    .ai-box p { font-size: 14px; color: #e2e8f0; }
+    .ai-box h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; color: var(--rayados-blue); font-weight: 800; }
+    .ai-box p { font-size: 14px; color: var(--text); }
+
+    /* News Grid */
+    .news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
+    .news-card {
+      text-decoration: none; color: inherit; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .news-card:hover { border-color: var(--rayados-sky); transform: translateY(-1px); }
 
     /* Matches */
     .matches-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
     .match-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
-    .match-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
-    .match-score { font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
-    .res-badge { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; }
-    .res-G { background: rgba(16,185,129,0.2); color: #34d399; }
-    .res-E { background: rgba(245,158,11,0.2); color: #fbbf24; }
-    .res-P { background: rgba(239,68,68,0.2); color: #f87171; }
+    .match-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .match-score { font-size: 16px; font-weight: 800; color: var(--rayados-blue); display: flex; justify-content: space-between; align-items: center; }
+    .res-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; }
+    .res-G { background: #ccfbf1; color: #0f766e; }
+    .res-E { background: #fef3c7; color: #b45309; }
+    .res-P { background: #fee2e2; color: #b91c1c; }
 
     /* Minute Bars */
     .bins-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; padding-top: 8px; }
     .bin-col { background: var(--surface-2); border-radius: 8px; padding: 10px 6px; text-align: center; border: 1px solid var(--border); }
     .bin-bars { display: flex; justify-content: center; align-items: flex-end; gap: 6px; height: 70px; margin-bottom: 6px; }
-    .bar { width: 14px; border-radius: 4px 4px 0 0; min-height: 4px; transition: height 0.4s; }
-    .bar.gf { background: var(--green); }
+    .bar { width: 14px; border-radius: 4px 4px 0 0; min-height: 4px; }
+    .bar.gf { background: var(--rayados-mid); }
     .bar.gc { background: var(--red); }
-    .bin-nums { font-size: 11px; font-weight: 700; }
-    .bin-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .bin-nums { font-size: 11px; font-weight: 800; }
+    .bin-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
 
     /* Filters & Table */
     .controls { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -84,15 +111,16 @@
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
       padding: 7px 11px; border-radius: 8px; font-size: 13px; outline: none;
     }
+    input:focus, select:focus { border-color: var(--rayados-sky); }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { text-align: left; color: var(--muted); font-size: 11px; text-transform: uppercase; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    td { padding: 10px 8px; border-bottom: 1px solid rgba(30,54,92,0.5); }
-    tr:hover td { background: rgba(56,189,248,0.05); }
+    th { text-align: left; color: var(--rayados-blue); background: var(--surface-2); font-size: 11px; text-transform: uppercase; padding: 10px 8px; border-bottom: 2px solid var(--border); }
+    td { padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    tr:hover td { background: #f0f6fc; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .pos-tag { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); }
+    .pos-tag { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: #e0ecfa; color: var(--rayados-blue); }
 
-    #loader { text-align: center; padding: 60px 20px; color: var(--muted); }
+    #loader { text-align: center; padding: 60px 20px; color: var(--rayados-blue); font-weight: 600; }
     @media (max-width: 600px) {
       .bins-grid { grid-template-columns: repeat(3, 1fr); }
     }
@@ -103,12 +131,13 @@
 <header>
   <div class="header-inner">
     <div class="brand">
+      <img id="club-logo" class="club-logo" src="https://media.api-sports.io/football/teams/2282.png" alt="CF Monterrey" />
       <div>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <h1 id="team-name">CF Monterrey</h1>
           <span class="badge-pro">LIGA MX STATS PRO</span>
         </div>
-        <div class="subtitle">Scouting Táctico & Rendimiento por Minuto</div>
+        <div class="subtitle">Scouting Táctico, Actualidad & Rendimiento por Minuto</div>
       </div>
     </div>
     <div class="meta-pill" id="last-updated">Cargando datos en vivo...</div>
@@ -119,26 +148,27 @@
   <!-- KPIs -->
   <section class="kpi-grid" id="kpi-section"></section>
 
-  <!-- Scouting IA -->
+  <!-- Scouting IA (Stats + Noticias) -->
   <section class="card">
     <div class="card-header">
-      <div class="card-title">🧠 Diagnóstico Táctico IA (Gemini Engine)</div>
-      <span style="font-size:11px;color:var(--muted);">Basado en últimos 5 partidos oficiales</span>
+      <div class="card-title">🧠 Diagnóstico Integral IA (Estadísticas + Entorno Actual)</div>
+      <span style="font-size:11px;color:var(--muted);font-weight:600;">Cruce táctico + noticias 12 días</span>
     </div>
     <div class="ai-grid" id="ai-section"></div>
+  </section>
+
+  <!-- Radar de Noticias -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">📰 Radar de Noticias del Club (Últimos 12 días)</div>
+      <span style="font-size:11px;color:var(--muted);font-weight:600;">Actualizado automáticamente</span>
+    </div>
+    <div class="news-grid" id="news-section"></div>
   </section>
 
   <!-- Últimos 5 Partidos -->
   <section class="card">
     <div class="card-header">
-      <!-- Noticias Recientes (Últimos 12 días) -->
-  <section class="card">
-    <div class="card-header">
-      <div class="card-title">📰 Radar de Noticias (Últimos 12 días)</div>
-      <span style="font-size:11px;color:var(--muted);">Actualidad del club en vivo</span>
-    </div>
-    <div id="news-section" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;"></div>
-  </section>
       <div class="card-title">⚽ Últimos 5 Partidos Analizados</div>
     </div>
     <div class="matches-list" id="matches-section"></div>
@@ -148,9 +178,9 @@
   <section class="card">
     <div class="card-header">
       <div class="card-title">⏱️ Distribución de Goles por Tramo de Juego</div>
-      <div style="font-size:12px;display:flex;gap:12px;">
-        <span style="color:#34d399;">■ A favor</span>
-        <span style="color:#f87171;">■ En contra</span>
+      <div style="font-size:12px;display:flex;gap:12px;font-weight:700;">
+        <span style="color:var(--rayados-mid);">■ A favor</span>
+        <span style="color:var(--red);">■ En contra</span>
       </div>
     </div>
     <div class="bins-grid" id="bins-section"></div>
@@ -210,9 +240,10 @@
     document.getElementById("loader").style.display = "none";
     document.getElementById("app").style.display = "grid";
     document.getElementById("team-name").textContent = data.equipo;
+    if (data.logo) document.getElementById("club-logo").src = data.logo;
     document.getElementById("last-updated").textContent = `Actualizado: ${data.actualizado}`;
 
-    // 1. Calcular KPIs
+    // 1. KPIs
     let ganados = 0, empatados = 0, perdidos = 0, gf = 0, gc = 0;
     data.partidos.forEach(p => {
       gf += p.goles_favor;
@@ -232,12 +263,12 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Goles a Favor</div>
-        <div class="kpi-val" style="color:#34d399;">${gf}</div>
+        <div class="kpi-val" style="color:var(--green);">${gf}</div>
         <div class="kpi-sub">${(gf / data.partidos.length).toFixed(1)} por partido</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Goles en Contra</div>
-        <div class="kpi-val" style="color:#f87171;">${gc}</div>
+        <div class="kpi-val" style="color:var(--red);">${gc}</div>
         <div class="kpi-sub">${(gc / data.partidos.length).toFixed(1)} por partido</div>
       </div>
       <div class="kpi-card">
@@ -264,21 +295,20 @@
       </div>
     `;
 
-// 2B. Noticias recientes (12 días)
+    // 2B. Noticias recientes (12 días)
     const noticias = data.noticias_recientes || [];
     document.getElementById("news-section").innerHTML = noticias.length
       ? noticias.map(n => `
-          <a href="${n.url}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:border-color 0.2s;">
-            <div style="font-size:13px;font-weight:600;color:#f1f5f9;line-height:1.4;">${n.titulo}</div>
-            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--accent);">
+          <a href="${n.url}" target="_blank" rel="noopener" class="news-card">
+            <div style="font-size:13px;font-weight:700;color:var(--text);line-height:1.4;">${n.titulo}</div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--rayados-sky);">
               <span>${n.fuente}</span>
               <span style="color:var(--muted);">${n.fecha}</span>
             </div>
           </a>
         `).join("")
-      : `<div style="font-size:13px;color:var(--muted);">Sin noticias recientes registradas en los últimos 12 días.</div>`;
-    
-    
+      : `<div style="font-size:13px;color:var(--muted);">Ejecuta actualizarTodoMonterrey en Apps Script para cargar noticias recientes.</div>`;
+
     // 3. Partidos
     document.getElementById("matches-section").innerHTML = data.partidos.map(p => {
       const resCode = p.goles_favor > p.goles_contra ? "G" : (p.goles_favor === p.goles_contra ? "E" : "P");
@@ -318,7 +348,7 @@
           <div class="bar gf" style="height:${Math.round((t.gf / maxGol) * 62) + 4}px;" title="A favor: ${t.gf}"></div>
           <div class="bar gc" style="height:${Math.round((t.gc / maxGol) * 62) + 4}px;" title="En contra: ${t.gc}"></div>
         </div>
-        <div class="bin-nums"><span style="color:#34d399;">${t.gf}</span> - <span style="color:#f87171;">${t.gc}</span></div>
+        <div class="bin-nums"><span style="color:var(--rayados-mid);">${t.gf}</span> - <span style="color:var(--red);">${t.gc}</span></div>
         <div class="bin-lbl">${t.lbl}</div>
       </div>
     `).join("");
@@ -340,10 +370,10 @@
 
     document.getElementById("players-tbody").innerHTML = filtrados.map(j => `
       <tr>
-        <td style="font-weight:600;">${j.nombre}</td>
+        <td style="font-weight:700;color:var(--text);">${j.nombre}</td>
         <td><span class="pos-tag">${j.posicion}</span></td>
         <td class="num">${j.minutos}'</td>
-        <td class="num" style="font-weight:700;color:${j.goles > 0 ? '#34d399' : 'inherit'};">${j.goles}</td>
+        <td class="num" style="font-weight:800;color:${j.goles > 0 ? 'var(--green)' : 'inherit'};">${j.goles}</td>
         <td class="num">${j.asistencias}</td>
         <td class="num">${j.posicion === "G" ? `${j.atajadas} / ${j.goles_recibidos}` : "-"}</td>
         <td class="num">${j.amarillas} / ${j.rojas}</td>
