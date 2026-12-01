@@ -388,11 +388,14 @@
   }
 
   init();
-  function mostrarDetallePartido(idx) {
+  
+function mostrarDetallePartido(idx) {
     const p = globalData.partidos[idx];
     const panel = document.getElementById("match-detail-panel");
     const bs = p.box_score;
-    const eventosPartido = (globalData.eventos || []).filter(e => e.partido_id === p.id);
+    const eventosPartido = (globalData.eventos || [])
+      .filter(e => e.partido_id === p.id)
+      .sort((a, b) => a.minuto - b.minuto);
 
     const filaStat = (label, vals) => {
       if (!vals) return "";
@@ -415,42 +418,60 @@
       `;
     };
 
-    const htmlEventos = eventosPartido.length
+    const filasCronologia = eventosPartido.length
       ? eventosPartido.map(e => {
           const icono = e.tipo === "G" ? "⚽" : (e.tipo === "TR" ? "🟥" : "🟨");
-          const equipoTag = e.favor ? "MTY" : p.rival.substring(0, 3).toUpperCase();
-          return `<span style="font-size:11px;background:#fff;border:1px solid var(--border);padding:3px 8px;border-radius:6px;">${icono} <b>${e.minuto}'</b> ${e.jugador} (${equipoTag})</span>`;
-        }).join(" ")
-      : `<span style="font-size:12px;color:var(--muted);">Sin eventos detallados.</span>`;
+          const asist = e.asistente ? ` <span style="color:var(--muted);font-weight:400;">(${e.asistente})</span>` : "";
+          const ladoMty = e.favor ? `<b>${e.jugador}</b>${asist} ${icono}` : "";
+          const ladoRival = !e.favor ? `${icono} <b>${e.jugador}</b>${asist}` : "";
+          return `
+            <div style="display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;padding:6px 8px;border-bottom:1px solid #e6eef8;font-size:12px;">
+              <div style="text-align:right;padding-right:10px;color:var(--rayados-blue);">${ladoMty}</div>
+              <div style="text-align:center;font-weight:800;background:#e0ecfa;color:var(--rayados-blue);border-radius:6px;padding:2px 0;font-size:11px;">${e.minuto}'</div>
+              <div style="text-align:left;padding-left:10px;color:var(--text);">${ladoRival}</div>
+            </div>
+          `;
+        }).join("")
+      : `<div style="font-size:12px;color:var(--muted);padding:8px;">Sin eventos registrados.</div>`;
 
     panel.style.display = "block";
     panel.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;">
-        <div style="font-weight:800;font-size:14px;color:var(--rayados-blue);">
-          📊 Box Score: CF Monterrey ${p.goles_favor} - ${p.goles_contra} ${p.rival} <span style="font-weight:500;color:var(--muted);font-size:12px;">(${p.fecha})</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:8px;">
+        <div style="font-weight:800;font-size:15px;color:var(--rayados-blue);">
+          CF Monterrey ${p.goles_favor} - ${p.goles_contra} ${p.rival} <span style="font-weight:500;color:var(--muted);font-size:12px;">(${p.fecha})</span>
         </div>
         <button onclick="document.getElementById('match-detail-panel').style.display='none'" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted);font-weight:800;">✕</button>
       </div>
+
       ${bs ? `
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
-          <div>
-            ${filaStat("Posesión de Balón", bs.posesion)}
-            ${filaStat("Tiros Totales", bs.tiros_totales)}
-            ${filaStat("Tiros a Puerta", bs.tiros_puerta)}
-          </div>
-          <div>
-            ${filaStat("Precisión de Pases", bs.pases_pct)}
-            ${filaStat("Tiros de Esquina", bs.corners)}
-            ${filaStat("Faltas Cometidas", bs.faltas)}
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;">
+          <div style="font-size:11px;font-weight:800;color:var(--rayados-blue);text-transform:uppercase;margin-bottom:10px;">Estadísticas del Partido</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+            <div>
+              ${filaStat("Posesión de Balón", bs.posesion)}
+              ${filaStat("Tiros Totales", bs.tiros_totales)}
+              ${filaStat("Tiros a Puerta", bs.tiros_puerta)}
+            </div>
+            <div>
+              ${filaStat("Precisión de Pases", bs.pases_pct)}
+              ${filaStat("Tiros de Esquina", bs.corners)}
+              ${filaStat("Faltas Cometidas", bs.faltas)}
+            </div>
           </div>
         </div>
-      ` : `<div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Ejecuta <b>actualizarTodoMonterrey</b> en Apps Script para cargar las métricas del Box Score.</div>`}
-      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-        <span style="font-size:11px;font-weight:800;color:var(--rayados-blue);margin-right:4px;">CRONOLOGÍA:</span>
-        ${htmlEventos}
+      ` : ``}
+
+      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:1fr 54px 1fr;background:var(--surface-2);padding:7px 8px;font-size:11px;font-weight:800;color:var(--muted);border-bottom:1px solid var(--border);">
+          <div style="text-align:right;padding-right:10px;color:var(--rayados-blue);">CF MONTERREY</div>
+          <div style="text-align:center;">MIN</div>
+          <div style="text-align:left;padding-left:10px;">${p.rival.toUpperCase()}</div>
+        </div>
+        ${filasCronologia}
       </div>
     `;
   }
+  
 </script>
 </body>
 </html>
