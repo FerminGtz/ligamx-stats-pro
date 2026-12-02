@@ -53,6 +53,44 @@
 
     main { max-width: 1120px; margin: 20px auto; padding: 0 16px; display: grid; gap: 18px; }
 
+    /* Resumen Ejecutivo */
+    .exec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--rayados-blue);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(12, 35, 64, 0.05);
+    }
+    .exec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .exec-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--rayados-blue);
+    }
+    .exec-badge {
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--rayados-blue);
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .exec-text {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--rayados-blue); border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 6px rgba(12, 35, 64, 0.04); }
     .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; }
@@ -173,6 +211,15 @@
 
 <!-- VISTA 1: ANÁLISIS INDIVIDUAL DE CLUB -->
 <main id="single-view" style="display:none;">
+  <!-- RESUMEN EJECUTIVO / PULSO DEL EQUIPO -->
+  <section class="exec-card" id="resumen-ejecutivo-card">
+    <div class="exec-header">
+      <span class="exec-title">📌 Pulso del Equipo · Panorama Actual</span>
+      <span class="exec-badge" id="resumen-pos-badge">Posición #--</span>
+    </div>
+    <p class="exec-text" id="resumen-ejecutivo-texto">Generando síntesis táctica del plantel...</p>
+  </section>
+
   <section class="kpi-grid" id="kpi-section"></section>
 
   <section class="card">
@@ -422,6 +469,67 @@
     }
   }
 
+  function renderizarResumenEjecutivo(data) {
+    const textoEl = document.getElementById("resumen-ejecutivo-texto");
+    const badgeEl = document.getElementById("resumen-pos-badge");
+    if (!textoEl || !data) return;
+
+    const clubNombre = data.equipo || "El equipo";
+    const posActual = data.posicion || data.tabla_pos || "N/D";
+    if (badgeEl) badgeEl.textContent = `Posición #${posActual}`;
+
+    // 1. Balance ofensivo y diferencia de goles
+    const partidos = Array.isArray(data.partidos) ? data.partidos : [];
+    let gf = 0, gc = 0;
+    partidos.forEach(p => {
+      gf += Number(p.goles_favor || 0);
+      gc += Number(p.goles_contra || 0);
+    });
+    const dg = gf - gc;
+    const dgTexto = dg > 0 ? `+${dg}` : `${dg}`;
+    const tonoGoleador = dg >= 3
+      ? `ha mostrado buena capacidad goleadora (${gf} GF) con una diferencia de <strong>${dgTexto}</strong>`
+      : dg >= 0
+        ? `mantiene equilibrio ofensivo (${gf} GF / ${gc} GC) con diferencia de <strong>${dgTexto}</strong>`
+        : `busca mayor contundencia (${gf} GF / ${gc} GC) con diferencia de <strong>${dgTexto}</strong>`;
+
+    // 2. Líder disciplinario (tarjetas amarillas)
+    const jugadores = Array.isArray(data.jugadores) ? [...data.jugadores] : [];
+    const topDisciplina = jugadores
+      .filter(j => Number(j.amarillas || 0) > 0)
+      .sort((a, b) => Number(b.amarillas || 0) - Number(a.amarillas || 0))[0];
+
+    const bloqueDisciplina = topDisciplina
+      ? `En la parte disciplinaria, <strong>${topDisciplina.nombre}</strong> se ha dedicado a cortar avances rivales, acumulando <strong>${topDisciplina.amarillas} tarjeta(s) amarilla(s)</strong>.`
+      : `En la parte disciplinaria, el plantel mantiene saldo limpio sin amonestaciones acumuladas.`;
+
+    // 3. Rendimiento del portero titular
+    const portero = jugadores
+      .filter(j => j.posicion === "G" || Number(j.atajadas || 0) > 0)
+      .sort((a, b) => Number(b.minutos || 0) - Number(a.minutos || 0))[0];
+
+    let bloquePortero = "";
+    if (portero && (Number(portero.atajadas || 0) > 0 || Number(portero.goles_recibidos || 0) > 0)) {
+      const atajadas = Number(portero.atajadas || 0);
+      const recibidos = Number(portero.goles_recibidos || 0);
+      const disparos = atajadas + recibidos;
+      const pct = disparos > 0 ? Math.round((atajadas / disparos) * 100) : 0;
+      const nivel = pct >= 75 ? "muy buen rendimiento" : pct >= 60 ? "rendimiento sólido" : "alta exigencia bajo los tres palos";
+      bloquePortero = `El portero <strong>${portero.nombre}</strong> tiene ${nivel}, recibiendo <strong>${recibidos} gol(es) por ${disparos} disparos</strong> a puerta (${atajadas} atajadas).`;
+    }
+
+    // 4. Posición actual y próximo partido
+    const prox = data.proximo_partido || {};
+    const condicion = (prox.condicion || "").toLowerCase().includes("vis") ? "visita a" : "recibe a";
+    const rivalNombre = prox.rival || "";
+    const rivalPos = prox.rival_posicion ? ` que está en la posición <strong>#${prox.rival_posicion}</strong>` : "";
+    const bloqueProximo = rivalNombre
+      ? `Actualmente <strong>${clubNombre}</strong> está en la posición <strong>#${posActual}</strong> y en el próximo partido ${condicion} <strong>${rivalNombre}</strong>${rivalPos}.`
+      : `Actualmente <strong>${clubNombre}</strong> se ubica en la posición <strong>#${posActual}</strong> de la tabla general.`;
+
+    textoEl.innerHTML = `${clubNombre} ${tonoGoleador}. ${bloqueDisciplina} ${bloquePortero} ${bloqueProximo}`;
+  }
+
   function renderSingleView(data) {
     document.getElementById("loader").style.display = "none";
     document.getElementById("single-view").style.display = "grid";
@@ -429,6 +537,8 @@
     if (data.logo) document.getElementById("club-logo").src = data.logo;
     document.getElementById("last-updated").textContent = `Actualizado: ${data.actualizado}`;
     document.getElementById("match-detail-panel").style.display = "none";
+
+    renderizarResumenEjecutivo(data);
 
     let g = 0, e = 0, p = 0, gf = 0, gc = 0;
     data.partidos.forEach(m => {
