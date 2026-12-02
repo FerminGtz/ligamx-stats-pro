@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" id="meta-theme-color" content="#003876" />
-  <title>Liga MX Stats Pro · Multi-Club & Comparativo</title>
+  <title>Liga MX Stats Pro · Multi-Club & Modo DT</title>
   <style>
     :root {
       --bg: #eef3f9;
@@ -22,6 +22,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.45; padding-bottom: 40px; }
+
     header {
       background: linear-gradient(135deg, #002855 0%, #004488 60%, #005eb8 100%);
       color: #ffffff;
@@ -36,6 +37,7 @@
     .badge-pro { background: #ffffff; color: var(--rayados-blue); font-weight: 800; font-size: 10px; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.6px; }
     h1 { font-size: 19px; font-weight: 800; color: #ffffff; }
     .subtitle { font-size: 11px; color: #cbdcf0; margin-top: 2px; }
+
     .nav-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .club-select {
       background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.4);
@@ -48,21 +50,26 @@
       cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); transition: transform 0.1s;
     }
     .mode-btn.active { background: var(--rayados-sky); color: #ffffff; }
+
     main { max-width: 1120px; margin: 20px auto; padding: 0 16px; display: grid; gap: 18px; }
+
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--rayados-blue); border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 6px rgba(12, 35, 64, 0.04); }
     .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; }
     .kpi-val { font-size: 25px; font-weight: 800; margin-top: 4px; color: var(--rayados-blue); }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(12, 35, 64, 0.04); }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--surface-2); padding-bottom: 10px; }
     .card-title { font-size: 15px; font-weight: 800; color: var(--rayados-blue); display: flex; align-items: center; gap: 8px; }
+
     .ai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
     .ai-box { background: var(--surface-2); border-radius: 10px; padding: 14px; border: 1px solid var(--border); border-left: 4px solid var(--rayados-sky); }
     .ai-box.green { border-left-color: var(--green); }
     .ai-box.amber { border-left-color: var(--amber); }
     .ai-box h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; color: var(--rayados-blue); font-weight: 800; }
     .ai-box p { font-size: 14px; color: var(--text); }
+
     .split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
     .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 800; background: #e0ecfa; color: var(--rayados-blue); margin-right: 6px; }
     .rank-1 { background: #fef3c7; color: #b45309; }
@@ -70,9 +77,11 @@
     .alert-danger { background: #fee2e2; color: #b91c1c; }
     .alert-warn { background: #fef3c7; color: #b45309; }
     .alert-ok { background: #e0ecfa; color: var(--rayados-blue); }
+
     .news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
     .news-card { text-decoration: none; color: inherit; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
     .news-card:hover { border-color: var(--rayados-sky); }
+
     .matches-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
     .match-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
     .match-item:hover { border-color: var(--rayados-sky); }
@@ -82,6 +91,7 @@
     .res-G { background: #ccfbf1; color: #0f766e; }
     .res-E { background: #fef3c7; color: #b45309; }
     .res-P { background: #fee2e2; color: #b91c1c; }
+
     .bins-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; padding-top: 8px; }
     .bin-col { background: var(--surface-2); border-radius: 8px; padding: 10px 6px; text-align: center; border: 1px solid var(--border); }
     .bin-bars { display: flex; justify-content: center; align-items: flex-end; gap: 6px; height: 70px; margin-bottom: 6px; }
@@ -90,6 +100,7 @@
     .bar.gc { background: var(--red); }
     .bin-nums { font-size: 11px; font-weight: 800; }
     .bin-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
     .controls { display: flex; gap: 8px; flex-wrap: wrap; }
     input, select.filter-input { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 7px 11px; border-radius: 8px; font-size: 13px; outline: none; }
     .table-wrap { overflow-x: auto; }
@@ -98,11 +109,35 @@
     td { padding: 10px 8px; border-bottom: 1px solid var(--border); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .pos-tag { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: #e0ecfa; color: var(--rayados-blue); }
+
     /* Comparativo Head-to-Head */
     .h2h-banner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; text-align: center; background: var(--surface-2); padding: 16px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 16px; }
     .h2h-team { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .h2h-team img { width: 58px; height: 58px; object-fit: contain; background: #fff; padding: 5px; border-radius: 12px; border: 1px solid var(--border); }
     .vs-pill { background: var(--rayados-blue); color: #fff; font-weight: 900; font-size: 14px; padding: 8px 14px; border-radius: 99px; }
+
+    /* Modo Técnico / Plan de Partido */
+    .dt-posturas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .dt-postura-btn {
+      background: var(--surface-2); border: 2px solid var(--border); border-radius: 12px; padding: 12px;
+      text-align: left; cursor: pointer; transition: all 0.15s;
+    }
+    .dt-postura-btn:hover { border-color: var(--rayados-sky); }
+    .dt-postura-btn.active { background: #e8f2fc; border-color: var(--rayados-blue); box-shadow: 0 2px 8px rgba(0, 56, 118, 0.12); }
+    .dt-postura-title { font-size: 13px; font-weight: 800; color: var(--rayados-blue); margin-bottom: 4px; }
+    .dt-postura-desc { font-size: 11px; color: var(--muted); }
+    .dt-duels-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .dt-field { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .dt-field label { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .dt-field select { width: 100%; background: #ffffff; }
+    .dt-verdict { background: linear-gradient(135deg, #f8fbff 0%, #eef5fc 100%); border: 1px solid var(--rayados-sky); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+    .dt-ficha-box { background: #ffffff; border: 1px dashed var(--rayados-blue); border-radius: 10px; padding: 12px; font-size: 12px; white-space: pre-line; color: var(--text); }
+    .btn-share-dt {
+      background: var(--rayados-blue); color: #ffffff; border: none; padding: 10px 16px; border-radius: 9px;
+      font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-share-dt:hover { opacity: 0.92; }
+
     #loader { text-align: center; padding: 60px 20px; color: var(--rayados-blue); font-weight: 600; }
     @media (max-width: 600px) { .bins-grid { grid-template-columns: repeat(3, 1fr); } }
   </style>
@@ -129,7 +164,7 @@
         <option value="america">🟡🔵 Club América</option>
         <option value="chivas">🔴⚪ CD Guadalajara</option>
       </select>
-      <button id="btn-compare" class="mode-btn" onclick="toggleModoComparativo()">⚔️ Comparativo H2H</button>
+      <button id="btn-compare" class="mode-btn" onclick="toggleModoComparativo()">⚔️ Comparativo & Modo DT</button>
     </div>
   </div>
 </header>
@@ -259,6 +294,46 @@
     <div id="cmp-bars-container"></div>
   </section>
 
+  <!-- MÓDULO MODO TÉCNICO: ARMA TU PLAN DE PARTIDO -->
+  <section class="card" id="modo-dt-card">
+    <div class="card-header">
+      <div class="card-title">📋 Modo Técnico · Arma tu Plan de Partido</div>
+      <span style="font-size:11px;color:var(--rayados-sky);font-weight:700;">Decisión guiada con respaldo estadístico</span>
+    </div>
+
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;font-weight:600;">
+      1. Selecciona la postura táctica de <b id="dt-team-label" style="color:var(--rayados-blue);">CF Monterrey</b> para enfrentar a <b id="dt-rival-label" style="color:var(--amber);">Tigres UANL</b>:
+    </div>
+
+    <div class="dt-posturas">
+      <button type="button" class="dt-postura-btn active" id="postura-ofensivo" onclick="seleccionarPosturaDT('ofensivo')">
+        <div class="dt-postura-title">🔥 Ofensivo · Presión Alta</div>
+        <div class="dt-postura-desc">Buscar ventaja temprana, amplitud por bandas y volumen alto de remates.</div>
+      </button>
+      <button type="button" class="dt-postura-btn" id="postura-equilibrado" onclick="seleccionarPosturaDT('equilibrado')">
+        <div class="dt-postura-title">⚖️ Equilibrado · Control</div>
+        <div class="dt-postura-desc">Dominar posesión en mediocampo, circulación segura y desgaste al rival.</div>
+      </button>
+      <button type="button" class="dt-postura-btn" id="postura-defensivo" onclick="seleccionarPosturaDT('defensivo')">
+        <div class="dt-postura-title">🛡️ Defensivo · Bloque y Contra</div>
+        <div class="dt-postura-desc">Cerrar espacios interiores, proteger el cero y castigar al contragolpe.</div>
+      </button>
+    </div>
+
+    <div class="dt-duels-grid">
+      <div class="dt-field">
+        <label>2. Tu Referente en Ataque (Pieza Clave)</label>
+        <select id="dt-player-a" class="filter-input" onchange="actualizarPlanDT()"></select>
+      </div>
+      <div class="dt-field">
+        <label>3. Amenaza Rival a Neutralizar</label>
+        <select id="dt-player-b" class="filter-input" onchange="actualizarPlanDT()"></select>
+      </div>
+    </div>
+
+    <div class="dt-verdict" id="dt-verdict-box"></div>
+  </section>
+
   <section class="split-grid" id="cmp-duels-container"></section>
 </main>
 
@@ -293,12 +368,12 @@
       badgeText: "#c8102e"
     }
   };
-
   const cacheClubes = {};
   let currentClubSlug = "monterrey";
   let globalData = null;
   let enModoComparativo = false;
-
+  let h2hContext = null;
+  let posturaDTActual = "ofensivo";
   function aplicarTemaClub(slug) {
     const tema = TEMAS_CLUB[slug] || TEMAS_CLUB.monterrey;
     const root = document.documentElement;
@@ -315,11 +390,9 @@
     const badgeEl = document.querySelector(".badge-pro");
     if (badgeEl) badgeEl.style.color = tema.badgeText;
   }
-
   async function cargarDatosClub(slug) {
     if (cacheClubes[slug]) return cacheClubes[slug];
-    const res = await fetch(`./data/${slug}.json?t=${Date.now()}`);
-    if (!res.ok) throw new Error(`Aún no se genera data/${slug}.json. Ejecuta actualizarTodosLosClubes en Apps Script.`);
+    const res = await fetch(`./data/    if (!res.ok) throw new Error(`Aún no se genera data/${slug}.json. Ejecuta actualizarTodosLosClubes en Apps Script.`);
     const json = await res.json();
     cacheClubes[slug] = json;
     return json;
@@ -364,11 +437,7 @@
     const eff = Math.round((pts / (Math.max(1, data.partidos.length) * 3)) * 100);
 
     document.getElementById("kpi-section").innerHTML = `
-      <div class="kpi-card"><div class="kpi-label">Racha (5 PJ)</div><div class="kpi-val">${g}G · ${e}E · ${p}P</div><div class="kpi-sub">${pts} pts (${eff}% efec.)</div></div>
-      <div class="kpi-card"><div class="kpi-label">Goles a Favor</div><div class="kpi-val" style="color:var(--green);">${gf}</div><div class="kpi-sub">${(gf / Math.max(1, data.partidos.length)).toFixed(1)} por juego</div></div>
-      <div class="kpi-card"><div class="kpi-label">Goles en Contra</div><div class="kpi-val" style="color:var(--red);">${gc}</div><div class="kpi-sub">${(gc / Math.max(1, data.partidos.length)).toFixed(1)} por juego</div></div>
-      <div class="kpi-card"><div class="kpi-label">Diferencia</div><div class="kpi-val">${gf - gc >= 0 ? "+" + (gf - gc) : gf - gc}</div><div class="kpi-sub">${data.jugadores.length} jugadores activos</div></div>
-    `;
+      <div class="kpi-card"><div class="kpi-label">Racha (5 PJ)</div><div class="kpi-val">${g}G · ${e}E ·       <div class="kpi-card"><div class="kpi-label">Goles a Favor</div><div class="kpi-val" style="color:var(--green);">      <div class="kpi-card"><div class="kpi-label">Goles en Contra</div><div class="kpi-val" style="color:var(--red);">      <div class="kpi-card"><div class="kpi-label">Diferencia</div><div class="kpi-val">    `;
 
     const ia = data.analisis_ia || {};
     document.getElementById("ai-section").innerHTML = `
@@ -385,8 +454,7 @@
       ? ofensivos.map((j, i) => {
           const ga = j.goles + j.asistencias;
           const ga90 = j.minutos > 0 ? ((ga / j.minutos) * 90).toFixed(2) : "0.00";
-          return `<tr><td style="font-weight:700;"><span class="rank-badge ${i === 0 ? 'rank-1' : ''}">${i + 1}</span>${j.nombre}</td><td class="num" style="font-weight:800;color:var(--green);">${j.goles}</td><td class="num" style="font-weight:700;color:var(--rayados-sky);">${j.asistencias}</td><td class="num" style="font-weight:800;color:var(--rayados-blue);">${ga}</td><td class="num" style="color:var(--muted);">${ga90}</td></tr>`;
-        }).join("")
+          return `<tr><td style="font-weight:700;"><span class="rank-badge         }).join("")
       : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Sin goles o asistencias registrados.</td></tr>`;
 
     const amonestados = [...data.jugadores]
@@ -401,17 +469,14 @@
           let badge = `<span class="alert-pill alert-ok">Normal</span>`;
           if (j.rojas > 0) badge = `<span class="alert-pill alert-danger">Expulsado</span>`;
           else if (j.amarillas >= 2) badge = `<span class="alert-pill alert-warn">Reincidente</span>`;
-          return `<tr><td style="font-weight:700;">${j.nombre} <span style="font-size:11px;color:var(--muted);">(${j.posicion})</span></td><td class="num" style="font-weight:800;color:var(--amber);">${j.amarillas}</td><td class="num" style="font-weight:800;color:${j.rojas > 0 ? 'var(--red)' : 'var(--muted)'};">${j.rojas}</td><td style="text-align:right;">${badge}</td></tr>`;
-        }).join("")
+          return `<tr><td style="font-weight:700;">        }).join("")
       : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Sin tarjetas registradas.</td></tr>`;
 
     document.getElementById("matches-section").innerHTML = data.partidos.map((m, idx) => {
       const resCode = m.goles_favor > m.goles_contra ? "G" : (m.goles_favor === m.goles_contra ? "E" : "P");
       return `
         <div class="match-item" onclick="mostrarDetallePartido(${idx})">
-          <div class="match-top"><span>${m.fecha} · ${m.condicion}</span><span class="res-badge res-${resCode}">${resCode === "G" ? "VICTORIA" : resCode === "E" ? "EMPATE" : "DERROTA"}</span></div>
-          <div class="match-score"><span>vs ${m.rival}</span><span>${m.goles_favor} - ${m.goles_contra}</span></div>
-          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>${m.jornada}</span><span style="color:var(--rayados-sky);font-weight:700;">Ver stats ▾</span></div>
+          <div class="match-top"><span>${m.fecha} ·           <div class="match-score"><span>vs           <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>${m.jornada}</span><span style="color:var(--rayados-sky);font-weight:700;">Ver stats ▾</span></div>
         </div>
       `;
     }).join("");
@@ -428,16 +493,13 @@
     const maxGol = Math.max(1, ...tramos.map(t => Math.max(t.gf, t.gc)));
     document.getElementById("bins-section").innerHTML = tramos.map(t => `
       <div class="bin-col">
-        <div class="bin-bars"><div class="bar gf" style="height:${Math.round((t.gf / maxGol) * 62) + 4}px;"></div><div class="bar gc" style="height:${Math.round((t.gc / maxGol) * 62) + 4}px;"></div></div>
-        <div class="bin-nums"><span style="color:var(--rayados-mid);">${t.gf}</span>-<span style="color:var(--red);">${t.gc}</span></div>
-        <div class="bin-lbl">${t.lbl}</div>
+        <div class="bin-bars"><div class="bar gf" style="height:        <div class="bin-nums"><span style="color:var(--rayados-mid);">        <div class="bin-lbl">${t.lbl}</div>
       </div>
     `).join("");
 
     const noticias = data.noticias_recientes || [];
     document.getElementById("news-section").innerHTML = noticias.length
-      ? noticias.map(n => `<a href="${n.url}" target="_blank" rel="noopener" class="news-card"><div style="font-size:13px;font-weight:700;color:var(--text);">${n.titulo}</div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--rayados-sky);"><span>${n.fuente}</span><span style="color:var(--muted);">${n.fecha}</span></div></a>`).join("")
-      : `<div style="font-size:13px;color:var(--muted);">Sin noticias recientes registradas.</div>`;
+      ? noticias.map(n => `<a href="      : `<div style="font-size:13px;color:var(--muted);">Sin noticias recientes registradas.</div>`;
 
     renderPlayers();
   }
@@ -448,10 +510,7 @@
     const filtrados = globalData.jugadores.filter(j => j.nombre.toLowerCase().includes(q) && (pos === "ALL" || j.posicion === pos));
     document.getElementById("players-tbody").innerHTML = filtrados.map(j => `
       <tr>
-        <td style="font-weight:700;">${j.nombre}</td><td><span class="pos-tag">${j.posicion}</span></td>
-        <td class="num">${j.minutos}'</td><td class="num" style="font-weight:800;color:${j.goles > 0 ? 'var(--green)' : 'inherit'};">${j.goles}</td>
-        <td class="num">${j.asistencias}</td><td class="num">${j.posicion === "G" ? `${j.atajadas} / ${j.goles_recibidos}` : "-"}</td>
-        <td class="num">${j.amarillas} / ${j.rojas}</td>
+        <td style="font-weight:700;">        <td class="num">        <td class="num">        <td class="num">${j.amarillas} / ${j.rojas}</td>
       </tr>
     `).join("");
   }
@@ -467,27 +526,22 @@
       const v1 = parseFloat(String(vals[0]).replace("%", "")) || 0;
       const v2 = parseFloat(String(vals[1]).replace("%", "")) || 0;
       const pct1 = Math.round((v1 / ((v1 + v2) || 1)) * 100);
-      return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span style="color:var(--rayados-blue);">${vals[0]}</span><span style="color:var(--muted);">${label}</span><span>${vals[1]}</span></div><div style="height:6px;background:#dce6f2;border-radius:4px;overflow:hidden;display:flex;"><div style="width:${pct1}%;background:var(--rayados-mid);"></div><div style="width:${100 - pct1}%;background:#94a3b8;"></div></div></div>`;
-    };
+      return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span style="color:var(--rayados-blue);">    };
 
     const filasCronologia = eventosPartido.length
       ? eventosPartido.map(e => {
           const icono = e.tipo === "G" ? "⚽" : (e.tipo === "TR" ? "🟥" : "🟨");
           const asist = e.asistente ? ` <span style="color:var(--muted);font-weight:400;">(${e.asistente})</span>` : "";
           const minTxt = e.minuto <= 0 ? "Pre" : `${e.minuto}'`;
-          return `<div style="display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;padding:6px 8px;border-bottom:1px solid #e6eef8;font-size:12px;"><div style="text-align:right;padding-right:10px;color:var(--rayados-blue);">${e.favor ? `<b>${e.jugador}</b>${asist} ${icono}` : ""}</div><div style="text-align:center;font-weight:800;background:#e0ecfa;color:var(--rayados-blue);border-radius:6px;padding:2px 0;font-size:11px;">${minTxt}</div><div style="text-align:left;padding-left:10px;">${!e.favor ? `${icono} <b>${e.jugador}</b>${asist}` : ""}</div></div>`;
-        }).join("")
+          return `<div style="display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;padding:6px 8px;border-bottom:1px solid #e6eef8;font-size:12px;"><div style="text-align:right;padding-right:10px;color:var(--rayados-blue);">${e.favor ? `<b>${e.jugador}</b>${asist} ${icono}` : ""}</div><div style="text-align:center;font-weight:800;background:#e0ecfa;color:var(--rayados-blue);border-radius:6px;padding:2px 0;font-size:11px;">${minTxt}</div><div style="text-align:left;padding-left:10px;">${!e.favor ? `${icono} <b>        }).join("")
       : `<div style="font-size:12px;color:var(--muted);padding:8px;">Sin eventos registrados.</div>`;
 
     panel.style.display = "block";
     panel.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:8px;">
-        <div style="font-weight:800;font-size:15px;color:var(--rayados-blue);">${globalData.equipo} ${p.goles_favor} - ${p.goles_contra} ${p.rival} <span style="font-weight:500;color:var(--muted);font-size:12px;">(${p.fecha})</span></div>
-        <button onclick="document.getElementById('match-detail-panel').style.display='none'" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted);font-weight:800;">✕</button>
+        <div style="font-weight:800;font-size:15px;color:var(--rayados-blue);">${globalData.equipo} ${p.goles_favor} - ${p.goles_contra}         <button onclick="document.getElementById('match-detail-panel').style.display='none'" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted);font-weight:800;">✕</button>
       </div>
-      ${bs ? `<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;"><div style="font-size:11px;font-weight:800;color:var(--rayados-blue);text-transform:uppercase;margin-bottom:10px;">Estadísticas del Partido</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;"><div>${filaStat("Posesión de Balón", bs.posesion)}${filaStat("Tiros Totales", bs.tiros_totales)}${filaStat("Tiros a Puerta", bs.tiros_puerta)}</div><div>${filaStat("Precisión de Pases", bs.pases_pct)}${filaStat("Tiros de Esquina", bs.corners)}${filaStat("Faltas Cometidas", bs.faltas)}</div></div></div>` : ``}
-      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;"><div style="display:grid;grid-template-columns:1fr 54px 1fr;background:var(--surface-2);padding:7px 8px;font-size:11px;font-weight:800;color:var(--muted);border-bottom:1px solid var(--border);"><div style="text-align:right;padding-right:10px;color:var(--rayados-blue);">${globalData.equipo.toUpperCase()}</div><div style="text-align:center;">MIN</div><div style="text-align:left;padding-left:10px;">${p.rival.toUpperCase()}</div></div>${filasCronologia}</div>
-    `;
+      ${bs ? `<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;"><div style="font-size:11px;font-weight:800;color:var(--rayados-blue);text-transform:uppercase;margin-bottom:10px;">Estadísticas del Partido</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;"><div>${filaStat("Posesión de Balón", bs.posesion)}      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;"><div style="display:grid;grid-template-columns:1fr 54px 1fr;background:var(--surface-2);padding:7px 8px;font-size:11px;font-weight:800;color:var(--muted);border-bottom:1px solid var(--border);"><div style="text-align:right;padding-right:10px;color:var(--rayados-blue);">    `;
   }
 
   // --- MODO COMPARATIVO HEAD-TO-HEAD ---
@@ -503,6 +557,7 @@
       renderComparativo();
     } else {
       btn.classList.remove("active");
+      document.getElementById("compare-view").style.display = "none";
       document.getElementById("compare-view").style.display = "none";
       document.getElementById("single-view").style.display = "grid";
       aplicarTemaClub(currentClubSlug);
@@ -524,6 +579,7 @@
     });
     const n = Math.max(1, data.partidos.length);
     const topOfensivos = [...data.jugadores].sort((a, b) => (b.goles + b.asistencias) - (a.goles + a.asistencias)).slice(0, 3);
+    const reincidentes = data.jugadores.filter(j => j.amarillas >= 2 || j.rojas > 0).map(j => j.nombre);
     return {
       pts,
       eff: Math.round((pts / (n * 3)) * 100),
@@ -533,8 +589,90 @@
       posesionNum: bsCount ? Math.round(posSum / bsCount) : 50,
       tirosProm: bsCount ? (tirosSum / bsCount).toFixed(1) : "0",
       puertaProm: bsCount ? (puertaSum / bsCount).toFixed(1) : "0",
-      topOfensivos
+      topOfensivos,
+      reincidentes
     };
+  }
+
+  function seleccionarPosturaDT(postura) {
+    posturaDTActual = postura;
+    ["ofensivo", "equilibrado", "defensivo"].forEach(p => {
+      const btn = document.getElementById(`postura-${p}`);
+      if (btn) btn.classList.toggle("active", p === postura);
+    });
+    actualizarPlanDT();
+  }
+
+  function actualizarPlanDT() {
+    if (!h2hContext) return;
+    const { dataA, dataB, mA, mB } = h2hContext;
+    const jugA = document.getElementById("dt-player-a").value || (mA.topOfensivos[0]?.nombre || "Referente ofensivo");
+    const jugB = document.getElementById("dt-player-b").value || (mB.topOfensivos[0]?.nombre || "Figura rival");
+
+    let posturaNombre = "";
+    let respaldo = "";
+    let alerta = "";
+
+    if (posturaDTActual === "ofensivo") {
+      posturaNombre = "🔥 OFENSIVO (Presión Alta y Amplitud)";
+      respaldo = Number(mA.gfProm) >= Number(mB.gcProm)
+        ? `${dataA.equipo} promedia ${mA.gfProm} goles/juego y ${mA.puertaProm} tiros a puerta, ideal para explotar los ${mB.gcProm} goles/juego que concede ${dataB.equipo}.`
+        : `${dataA.equipo} deberá aumentar su frecuencia de remate (${mA.tirosProm} tiros/juego) para romper la defensa de ${dataB.equipo} (${mB.gcProm} GC/juego).`;
+      alerta = `Vigilar transiciones rápidas de ${jugB} a espalda de los laterales.${mA.reincidentes.length ? ` Cuidado disciplinario con: ${mA.reincidentes.slice(0, 2).join(", ")}.` : ""}`;
+    } else if (posturaDTActual === "equilibrado") {
+      posturaNombre = "⚖️ EQUILIBRADO (Control de Posesión)";
+      respaldo = mA.posesionNum >= mB.posesionNum
+        ? `Ventaja en tenencia de balón (${mA.posesion} vs ${mB.posesion}) que permite a ${dataA.equipo} imponer ritmo y alimentar a ${jugA}.`
+        : `Disputa cerrada en mediocampo (${mA.posesion} vs ${mB.posesion}); clave ganar los rebotes y conectar en tres cuartos con ${jugA}.`;
+      alerta = `Evitar pérdidas en salida ante la presión de ${dataB.equipo} (${mB.tirosProm} remates por encuentro).`;
+    } else {
+      posturaNombre = "🛡️ DEFENSIVO (Bloque Medio/Bajo y Contragolpe)";
+      respaldo = Number(mB.tirosProm) > Number(mA.tirosProm)
+        ? `Planteamiento inteligente para absorber el volumen de tiro de ${dataB.equipo} (${mB.tirosProm} tiros/juego) y lanzar al espacio a ${jugA}.`
+        : `Orden defensivo sólido (${mA.gcProm} goles recibidos/juego) para desesperar a ${dataB.equipo} (${mB.eff}% de efectividad reciente).`;
+      alerta = `No ceder tiros libres cerca del área ni faltas tácticas innecesarias frente a ${jugB}.`;
+    }
+
+    const textoFicha = `📋 MI PLAN DE PARTIDO · LIGA MX STATS PRO
+⚔️ ${dataA.equipo} vs ${dataB.equipo}
+🎯 Postura elegida: ${posturaNombre}
+⭐ Pieza clave propia: ${jugA}
+🔒 Marca especial rival: ${jugB}
+📊 Respaldo táctico: ${respaldo}
+⚠️ Alerta clave: ${alerta}`;
+
+    document.getElementById("dt-verdict-box").innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;">
+        <div style="background:#ffffff;padding:10px 12px;border-radius:9px;border-left:4px solid var(--green);">
+          <div style="font-size:11px;font-weight:800;color:var(--green);text-transform:uppercase;margin-bottom:3px;">✅ Respaldo Estadístico</div>
+          <div style="font-size:13px;">${respaldo}</div>
+        </div>
+        <div style="background:#ffffff;padding:10px 12px;border-radius:9px;border-left:4px solid var(--amber);">
+          <div style="font-size:11px;font-weight:800;color:var(--amber);text-transform:uppercase;margin-bottom:3px;">⚠️ Alerta de Riesgo</div>
+          <div style="font-size:13px;">${alerta}</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Ficha lista para compartir en X / WhatsApp:</div>
+        <div class="dt-ficha-box" id="dt-ficha-text">${textoFicha}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn-share-dt" onclick="copiarPlanDT()">📋 Copiar Plan de Partido</button>
+        <span id="dt-copy-msg" style="font-size:12px;font-weight:700;color:var(--green);display:none;">¡Copiado al portapapeles!</span>
+      </div>
+    `;
+  }
+
+  function copiarPlanDT() {
+    const txt = document.getElementById("dt-ficha-text")?.innerText || "";
+    if (!txt) return;
+    navigator.clipboard.writeText(txt).then(() => {
+      const msg = document.getElementById("dt-copy-msg");
+      if (msg) {
+        msg.style.display = "inline";
+        setTimeout(() => { msg.style.display = "none"; }, 2500);
+      }
+    });
   }
 
   async function renderComparativo() {
@@ -550,6 +688,15 @@
 
       const mA = calcularMetricasClub(dataA);
       const mB = calcularMetricasClub(dataB);
+      h2hContext = { dataA, dataB, mA, mB };
+
+      document.getElementById("dt-team-label").textContent = dataA.equipo;
+      document.getElementById("dt-rival-label").textContent = dataB.equipo;
+
+      document.getElementById("dt-player-a").innerHTML = mA.topOfensivos
+        .map(j => `<option value="${j.nombre}">${j.nombre} (${j.goles}G · ${j.asistencias}A)</option>`).join("");
+      document.getElementById("dt-player-b").innerHTML = mB.topOfensivos
+        .map(j => `<option value="${j.nombre}">${j.nombre} (${j.goles}G · ${j.asistencias}A)</option>`).join("");
 
       const barraH2H = (titulo, valA, numA, valB, numB) => {
         const tot = (Number(numA) + Number(numB)) || 1;
@@ -570,13 +717,14 @@
       };
 
       container.innerHTML = `
-        ${barraH2H("Puntos Obtenidos (5 PJ)", `${mA.pts} pts (${mA.eff}%)`, mA.pts, `${mB.pts} pts (${mB.eff}%)`, mB.pts)}
-        ${barraH2H("Goles Anotados por Partido", mA.gfProm, mA.gfProm, mB.gfProm, mB.gfProm)}
+        ${barraH2H("Puntos Obtenidos (5 PJ)", `${mA.pts} pts (        ${barraH2H("Goles Anotados por Partido", mA.gfProm, mA.gfProm, mB.gfProm, mB.gfProm)}
         ${barraH2H("Goles Recibidos por Partido (Menor es mejor)", mA.gcProm, mA.gcProm, mB.gcProm, mB.gcProm)}
         ${barraH2H("Posesión Promedio de Balón", mA.posesion, mA.posesionNum, mB.posesion, mB.posesionNum)}
         ${barraH2H("Tiros Totales por Partido", mA.tirosProm, mA.tirosProm, mB.tirosProm, mB.tirosProm)}
         ${barraH2H("Tiros a Puerta por Partido", mA.puertaProm, mA.puertaProm, mB.puertaProm, mB.puertaProm)}
       `;
+
+      actualizarPlanDT();
 
       const renderTopCard = (clubData, topList, colorVar) => `
         <div class="card">
@@ -584,8 +732,7 @@
           <table>
             <thead><tr><th>Jugador</th><th class="num">G</th><th class="num">A</th><th class="num">Total</th></tr></thead>
             <tbody>
-              ${topList.map(j => `<tr><td style="font-weight:700;">${j.nombre}</td><td class="num">${j.goles}</td><td class="num">${j.asistencias}</td><td class="num" style="font-weight:800;">${j.goles + j.asistencias}</td></tr>`).join("")}
-            </tbody>
+              ${topList.map(j => `<tr><td style="font-weight:700;">${j.nombre}</td><td class="num">            </tbody>
           </table>
           <div style="margin-top:12px;padding:10px;background:var(--surface-2);border-radius:8px;font-size:12px;">
             <b>Clave Táctica:</b> ${clubData.analisis_ia?.clave_partido || "Sin datos"}
