@@ -391,12 +391,13 @@
     if (badgeEl) badgeEl.style.color = tema.badgeText;
   }
   async function cargarDatosClub(slug) {
-    if (cacheClubes[slug]) return cacheClubes[slug];
-    const res = await fetch(`./data/    if (!res.ok) throw new Error(`Aún no se genera data/${slug}.json. Ejecuta actualizarTodosLosClubes en Apps Script.`);
-    const json = await res.json();
-    cacheClubes[slug] = json;
-    return json;
-  }
+  if (cacheClubes[slug]) return cacheClubes[slug];
+  const res = await fetch(`./data/${slug}.json?v=${Date.now()}`);
+  if (!res.ok) throw new Error(`Aún no se genera data/${slug}.json. Ejecuta actualizarTodosLosClubes en Apps Script.`);
+  const json = await res.json();
+  cacheClubes[slug] = json;
+  return json;
+}
 
   async function cambiarClub(slug) {
     currentClubSlug = slug;
