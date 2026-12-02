@@ -368,12 +368,14 @@
       badgeText: "#c8102e"
     }
   };
+
   const cacheClubes = {};
   let currentClubSlug = "monterrey";
   let globalData = null;
   let enModoComparativo = false;
   let h2hContext = null;
   let posturaDTActual = "ofensivo";
+
   function aplicarTemaClub(slug) {
     const tema = TEMAS_CLUB[slug] || TEMAS_CLUB.monterrey;
     const root = document.documentElement;
@@ -390,15 +392,15 @@
     const badgeEl = document.querySelector(".badge-pro");
     if (badgeEl) badgeEl.style.color = tema.badgeText;
   }
+
   async function cargarDatosClub(slug) {
-  if (cacheClubes[slug]) return cacheClubes[slug];
-  const res = await fetch(`./data/${slug}.json?v=${Date.now()}`);
-  if (!res.ok) throw new Error(`Aún no se genera data/${slug}.json. Ejecuta actualizarTodosLosClubes en Apps Script.`);
-  const json = await res.json();
-  cacheClubes[slug] = json;
-  return json;
-}
-  
+    if (cacheClubes[slug]) return cacheClubes[slug];
+    const res = await fetch(`./data/${slug}.json?v=${Date.now()}`);
+    if (!res.ok) throw new Error(`Aún no se genera data/${slug}.json. Ejecuta actualizarTodosLosClubes en Apps Script.`);
+    const json = await res.json();
+    cacheClubes[slug] = json;
+    return json;
+  }
 
   async function cambiarClub(slug) {
     currentClubSlug = slug;
@@ -439,7 +441,11 @@
     const eff = Math.round((pts / (Math.max(1, data.partidos.length) * 3)) * 100);
 
     document.getElementById("kpi-section").innerHTML = `
-      <div class="kpi-card"><div class="kpi-label">Racha (5 PJ)</div><div class="kpi-val">${g}G · ${e}E ·       <div class="kpi-card"><div class="kpi-label">Goles a Favor</div><div class="kpi-val" style="color:var(--green);">      <div class="kpi-card"><div class="kpi-label">Goles en Contra</div><div class="kpi-val" style="color:var(--red);">      <div class="kpi-card"><div class="kpi-label">Diferencia</div><div class="kpi-val">    `;
+      <div class="kpi-card"><div class="kpi-label">Racha (5 PJ)</div><div class="kpi-val">${g}G · ${e}E · ${p}P</div><div class="kpi-sub">${pts} pts (${eff}% efec.)</div></div>
+      <div class="kpi-card"><div class="kpi-label">Goles a Favor</div><div class="kpi-val" style="color:var(--green);">${gf}</div><div class="kpi-sub">${(gf / Math.max(1, data.partidos.length)).toFixed(1)} por juego</div></div>
+      <div class="kpi-card"><div class="kpi-label">Goles en Contra</div><div class="kpi-val" style="color:var(--red);">${gc}</div><div class="kpi-sub">${(gc / Math.max(1, data.partidos.length)).toFixed(1)} por juego</div></div>
+      <div class="kpi-card"><div class="kpi-label">Diferencia</div><div class="kpi-val">${gf - gc >= 0 ? "+" + (gf - gc) : gf - gc}</div><div class="kpi-sub">${data.jugadores.length} jugadores activos</div></div>
+    `;
 
     const ia = data.analisis_ia || {};
     document.getElementById("ai-section").innerHTML = `
@@ -456,7 +462,8 @@
       ? ofensivos.map((j, i) => {
           const ga = j.goles + j.asistencias;
           const ga90 = j.minutos > 0 ? ((ga / j.minutos) * 90).toFixed(2) : "0.00";
-          return `<tr><td style="font-weight:700;"><span class="rank-badge         }).join("")
+          return `<tr><td style="font-weight:700;"><span class="rank-badge ${i === 0 ? 'rank-1' : ''}">${i + 1}</span>${j.nombre}</td><td class="num" style="font-weight:800;color:var(--green);">${j.goles}</td><td class="num" style="font-weight:700;color:var(--rayados-sky);">${j.asistencias}</td><td class="num" style="font-weight:800;color:var(--rayados-blue);">${ga}</td><td class="num" style="color:var(--muted);">${ga90}</td></tr>`;
+        }).join("")
       : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Sin goles o asistencias registrados.</td></tr>`;
 
     const amonestados = [...data.jugadores]
@@ -471,14 +478,17 @@
           let badge = `<span class="alert-pill alert-ok">Normal</span>`;
           if (j.rojas > 0) badge = `<span class="alert-pill alert-danger">Expulsado</span>`;
           else if (j.amarillas >= 2) badge = `<span class="alert-pill alert-warn">Reincidente</span>`;
-          return `<tr><td style="font-weight:700;">        }).join("")
+          return `<tr><td style="font-weight:700;">${j.nombre} <span style="font-size:11px;color:var(--muted);">(${j.posicion})</span></td><td class="num" style="font-weight:800;color:var(--amber);">${j.amarillas}</td><td class="num" style="font-weight:800;color:${j.rojas > 0 ? 'var(--red)' : 'var(--muted)'};">${j.rojas}</td><td style="text-align:right;">${badge}</td></tr>`;
+        }).join("")
       : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Sin tarjetas registradas.</td></tr>`;
 
     document.getElementById("matches-section").innerHTML = data.partidos.map((m, idx) => {
       const resCode = m.goles_favor > m.goles_contra ? "G" : (m.goles_favor === m.goles_contra ? "E" : "P");
       return `
         <div class="match-item" onclick="mostrarDetallePartido(${idx})">
-          <div class="match-top"><span>${m.fecha} ·           <div class="match-score"><span>vs           <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>${m.jornada}</span><span style="color:var(--rayados-sky);font-weight:700;">Ver stats ▾</span></div>
+          <div class="match-top"><span>${m.fecha} · ${m.condicion}</span><span class="res-badge res-${resCode}">${resCode === "G" ? "VICTORIA" : resCode === "E" ? "EMPATE" : "DERROTA"}</span></div>
+          <div class="match-score"><span>vs ${m.rival}</span><span>${m.goles_favor} - ${m.goles_contra}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>${m.jornada}</span><span style="color:var(--rayados-sky);font-weight:700;">Ver stats ▾</span></div>
         </div>
       `;
     }).join("");
@@ -495,13 +505,16 @@
     const maxGol = Math.max(1, ...tramos.map(t => Math.max(t.gf, t.gc)));
     document.getElementById("bins-section").innerHTML = tramos.map(t => `
       <div class="bin-col">
-        <div class="bin-bars"><div class="bar gf" style="height:        <div class="bin-nums"><span style="color:var(--rayados-mid);">        <div class="bin-lbl">${t.lbl}</div>
+        <div class="bin-bars"><div class="bar gf" style="height:${Math.round((t.gf / maxGol) * 62) + 4}px;"></div><div class="bar gc" style="height:${Math.round((t.gc / maxGol) * 62) + 4}px;"></div></div>
+        <div class="bin-nums"><span style="color:var(--rayados-mid);">${t.gf}</span>-<span style="color:var(--red);">${t.gc}</span></div>
+        <div class="bin-lbl">${t.lbl}</div>
       </div>
     `).join("");
 
     const noticias = data.noticias_recientes || [];
     document.getElementById("news-section").innerHTML = noticias.length
-      ? noticias.map(n => `<a href="      : `<div style="font-size:13px;color:var(--muted);">Sin noticias recientes registradas.</div>`;
+      ? noticias.map(n => `<a href="${n.url}" target="_blank" rel="noopener" class="news-card"><div style="font-size:13px;font-weight:700;color:var(--text);">${n.titulo}</div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--rayados-sky);"><span>${n.fuente}</span><span style="color:var(--muted);">${n.fecha}</span></div></a>`).join("")
+      : `<div style="font-size:13px;color:var(--muted);">Sin noticias recientes registradas.</div>`;
 
     renderPlayers();
   }
@@ -512,7 +525,10 @@
     const filtrados = globalData.jugadores.filter(j => j.nombre.toLowerCase().includes(q) && (pos === "ALL" || j.posicion === pos));
     document.getElementById("players-tbody").innerHTML = filtrados.map(j => `
       <tr>
-        <td style="font-weight:700;">        <td class="num">        <td class="num">        <td class="num">${j.amarillas} / ${j.rojas}</td>
+        <td style="font-weight:700;">${j.nombre}</td><td><span class="pos-tag">${j.posicion}</span></td>
+        <td class="num">${j.minutos}'</td><td class="num" style="font-weight:800;color:${j.goles > 0 ? 'var(--green)' : 'inherit'};">${j.goles}</td>
+        <td class="num">${j.asistencias}</td><td class="num">${j.posicion === "G" ? `${j.atajadas} / ${j.goles_recibidos}` : "-"}</td>
+        <td class="num">${j.amarillas} / ${j.rojas}</td>
       </tr>
     `).join("");
   }
@@ -528,22 +544,27 @@
       const v1 = parseFloat(String(vals[0]).replace("%", "")) || 0;
       const v2 = parseFloat(String(vals[1]).replace("%", "")) || 0;
       const pct1 = Math.round((v1 / ((v1 + v2) || 1)) * 100);
-      return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span style="color:var(--rayados-blue);">    };
+      return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span style="color:var(--rayados-blue);">${vals[0]}</span><span style="color:var(--muted);">${label}</span><span>${vals[1]}</span></div><div style="height:6px;background:#dce6f2;border-radius:4px;overflow:hidden;display:flex;"><div style="width:${pct1}%;background:var(--rayados-mid);"></div><div style="width:${100 - pct1}%;background:#94a3b8;"></div></div></div>`;
+    };
 
     const filasCronologia = eventosPartido.length
       ? eventosPartido.map(e => {
           const icono = e.tipo === "G" ? "⚽" : (e.tipo === "TR" ? "🟥" : "🟨");
           const asist = e.asistente ? ` <span style="color:var(--muted);font-weight:400;">(${e.asistente})</span>` : "";
           const minTxt = e.minuto <= 0 ? "Pre" : `${e.minuto}'`;
-          return `<div style="display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;padding:6px 8px;border-bottom:1px solid #e6eef8;font-size:12px;"><div style="text-align:right;padding-right:10px;color:var(--rayados-blue);">${e.favor ? `<b>${e.jugador}</b>${asist} ${icono}` : ""}</div><div style="text-align:center;font-weight:800;background:#e0ecfa;color:var(--rayados-blue);border-radius:6px;padding:2px 0;font-size:11px;">${minTxt}</div><div style="text-align:left;padding-left:10px;">${!e.favor ? `${icono} <b>        }).join("")
+          return `<div style="display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;padding:6px 8px;border-bottom:1px solid #e6eef8;font-size:12px;"><div style="text-align:right;padding-right:10px;color:var(--rayados-blue);">${e.favor ? `<b>${e.jugador}</b>${asist} ${icono}` : ""}</div><div style="text-align:center;font-weight:800;background:#e0ecfa;color:var(--rayados-blue);border-radius:6px;padding:2px 0;font-size:11px;">${minTxt}</div><div style="text-align:left;padding-left:10px;">${!e.favor ? `${icono} <b>${e.jugador}</b>${asist}` : ""}</div></div>`;
+        }).join("")
       : `<div style="font-size:12px;color:var(--muted);padding:8px;">Sin eventos registrados.</div>`;
 
     panel.style.display = "block";
     panel.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:8px;">
-        <div style="font-weight:800;font-size:15px;color:var(--rayados-blue);">${globalData.equipo} ${p.goles_favor} - ${p.goles_contra}         <button onclick="document.getElementById('match-detail-panel').style.display='none'" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted);font-weight:800;">✕</button>
+        <div style="font-weight:800;font-size:15px;color:var(--rayados-blue);">${globalData.equipo} ${p.goles_favor} - ${p.goles_contra} ${p.rival} <span style="font-weight:500;color:var(--muted);font-size:12px;">(${p.fecha})</span></div>
+        <button onclick="document.getElementById('match-detail-panel').style.display='none'" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted);font-weight:800;">✕</button>
       </div>
-      ${bs ? `<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;"><div style="font-size:11px;font-weight:800;color:var(--rayados-blue);text-transform:uppercase;margin-bottom:10px;">Estadísticas del Partido</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;"><div>${filaStat("Posesión de Balón", bs.posesion)}      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;"><div style="display:grid;grid-template-columns:1fr 54px 1fr;background:var(--surface-2);padding:7px 8px;font-size:11px;font-weight:800;color:var(--muted);border-bottom:1px solid var(--border);"><div style="text-align:right;padding-right:10px;color:var(--rayados-blue);">    `;
+      ${bs ? `<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;"><div style="font-size:11px;font-weight:800;color:var(--rayados-blue);text-transform:uppercase;margin-bottom:10px;">Estadísticas del Partido</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;"><div>${filaStat("Posesión de Balón", bs.posesion)}${filaStat("Tiros Totales", bs.tiros_totales)}${filaStat("Tiros a Puerta", bs.tiros_puerta)}</div><div>${filaStat("Precisión de Pases", bs.pases_pct)}${filaStat("Tiros de Esquina", bs.corners)}${filaStat("Faltas Cometidas", bs.faltas)}</div></div></div>` : ``}
+      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;"><div style="display:grid;grid-template-columns:1fr 54px 1fr;background:var(--surface-2);padding:7px 8px;font-size:11px;font-weight:800;color:var(--muted);border-bottom:1px solid var(--border);"><div style="text-align:right;padding-right:10px;color:var(--rayados-blue);">${globalData.equipo.toUpperCase()}</div><div style="text-align:center;">MIN</div><div style="text-align:left;padding-left:10px;">${p.rival.toUpperCase()}</div></div>${filasCronologia}</div>
+    `;
   }
 
   // --- MODO COMPARATIVO HEAD-TO-HEAD ---
@@ -559,7 +580,6 @@
       renderComparativo();
     } else {
       btn.classList.remove("active");
-      document.getElementById("compare-view").style.display = "none";
       document.getElementById("compare-view").style.display = "none";
       document.getElementById("single-view").style.display = "grid";
       aplicarTemaClub(currentClubSlug);
@@ -719,7 +739,8 @@
       };
 
       container.innerHTML = `
-        ${barraH2H("Puntos Obtenidos (5 PJ)", `${mA.pts} pts (        ${barraH2H("Goles Anotados por Partido", mA.gfProm, mA.gfProm, mB.gfProm, mB.gfProm)}
+        ${barraH2H("Puntos Obtenidos (5 PJ)", `${mA.pts} pts (${mA.eff}%)`, mA.pts, `${mB.pts} pts (${mB.eff}%)`, mB.pts)}
+        ${barraH2H("Goles Anotados por Partido", mA.gfProm, mA.gfProm, mB.gfProm, mB.gfProm)}
         ${barraH2H("Goles Recibidos por Partido (Menor es mejor)", mA.gcProm, mA.gcProm, mB.gcProm, mB.gcProm)}
         ${barraH2H("Posesión Promedio de Balón", mA.posesion, mA.posesionNum, mB.posesion, mB.posesionNum)}
         ${barraH2H("Tiros Totales por Partido", mA.tirosProm, mA.tirosProm, mB.tirosProm, mB.tirosProm)}
@@ -734,7 +755,8 @@
           <table>
             <thead><tr><th>Jugador</th><th class="num">G</th><th class="num">A</th><th class="num">Total</th></tr></thead>
             <tbody>
-              ${topList.map(j => `<tr><td style="font-weight:700;">${j.nombre}</td><td class="num">            </tbody>
+              ${topList.map(j => `<tr><td style="font-weight:700;">${j.nombre}</td><td class="num">${j.goles}</td><td class="num">${j.asistencias}</td><td class="num" style="font-weight:800;">${j.goles + j.asistencias}</td></tr>`).join("")}
+            </tbody>
           </table>
           <div style="margin-top:12px;padding:10px;background:var(--surface-2);border-radius:8px;font-size:12px;">
             <b>Clave Táctica:</b> ${clubData.analisis_ia?.clave_partido || "Sin datos"}
